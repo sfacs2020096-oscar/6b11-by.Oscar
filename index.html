@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>誠信書局</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "微軟雅黑", "Noto Sans TC", sans-serif;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .notice-bar {
+            width: 120px;
+        }
+        .notice-bar h2 {
+            font-size: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .notice-content {
+            line-height: 1.6;
+            color: #666;
+            font-size: 14px;
+        }
+        .vertical-divider {
+            width: 1px;
+            background-color: #ddd;
+            height: calc(100% - 20px);
+            align-self: stretch;
+        }
+        .main-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .bookstore-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #222;
+            white-space: nowrap;
+        }
+        .google-login-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 160px;
+            height: 40px;
+            border-radius: 8px;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            padding: 0 12px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .google-login-btn:hover {
+            background-color: #f8f9fa;
+        }
+        .google-icon {
+            width: 20px;
+            height: 20px;
+        }
+        .rules-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .rules-content {
+            line-height: 1.8;
+            color: #444;
+        }
+        .user-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+    <!-- 引入 Firebase SDK（匹配你的 12.6.0 版本） -->
+    <script type="module">
+        // 導入 Firebase 必要功能
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
+
+        // 你的 Firebase 真實配置（已替換完成）
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5c4KGatwGax6FnWCkDoqTlcODG1QlTlQ",
+            authDomain: "b11-sfacs.firebaseapp.com",
+            projectId: "b11-sfacs",
+            storageBucket: "b11-sfacs.firebasestorage.app",
+            messagingSenderId: "1031182980826",
+            appId: "1:1031182980826:web:8f0e52bff69993bb5c77e3",
+            measurementId: "G-7RYB7XDFBB"
+        };
+
+        // 初始化 Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        // Google 登錄按鈕點擊事件
+        document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+            try {
+                const result = await signInWithPopup(auth, googleProvider);
+                const user = result.user;
+                document.getElementById("userInfo").textContent = `登錄成功！歡迎，${user.displayName}（${user.email}）`;
+            } catch (error) {
+                console.error("登錄失敗：", error);
+                document.getElementById("userInfo").textContent = "登錄失敗，請稍後再試（檢查 Firebase Google 登錄是否已開啟）。";
+            }
+        });
+
+        // 監聽登錄狀態變化
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById("googleLoginBtn").innerHTML = `
+                    <img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google 圖標" class="google-icon">
+                    <span>已登錄</span>
+                `;
+                document.getElementById("googleLoginBtn").disabled = true;
+                document.getElementById("userInfo").textContent = `登錄成功！歡迎，${user.displayName}（${user.email}）`;
+            } else {
+                document.getElementById("googleLoginBtn").innerHTML = `
+                    <img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google 圖標" class="google-icon">
+                    <span>使用 Google 登錄</span>
+                `;
+                document.getElementById("googleLoginBtn").disabled = false;
+                document.getElementById("userInfo").textContent = "";
+            }
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="notice-bar">
+            <h2>公告</h2>
+            <div class="notice-content">
+                書局最新活動：本月圖書借閱滿3本可享8折優惠~
+            </div>
+        </div>
+
+        <div class="vertical-divider"></div>
+
+        <div class="main-content">
+            <div class="main-header">
+                <h1 class="bookstore-title">誠信書局</h1>
+                <!-- Google 登錄按鈕 -->
+                <button class="google-login-btn" id="googleLoginBtn">
+                    <img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google 圖標" class="google-icon">
+                    <span>使用 Google 登錄</span>
+                </button>
+            </div>
+            
+            <div class="user-info" id="userInfo"></div>
+
+            <div class="rules-title">規則</div>
+            <div class="rules-content">
+                1.1；<br>
+                2.2；<br>
+                3.3；<br>
+                4.4
+            </div>
+        </div>
+    </div>
+</body>
+</html>
